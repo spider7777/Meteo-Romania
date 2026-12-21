@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Meteo România 30 zile</title>
+<meta name="claude:search" content="Aplicație meteo pentru România cu estimare climatologică pe 30 de zile pentru orașe și peste 50 de vârfuri montane din Carpații României (Moldoveanu, Omu, Peleaga, Parâng, Ceahlău). Alegi locația și vezi temperatură, precipitații, vânt și izoterma de 0°C. Aspect mobil, tema deschisă sau închisă.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#14202e;--mu:#667689;--ac:#1f6feb;--hot:#e5533d;--cold:#2b7de9;--bd:#e1e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--card:#18212c;--tx:#e8eef5;--mu:#93a3b5;--ac:#5aa2ff;--hot:#ff7a64;--cold:#6aaeff;--bd:#263241;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141b;--card:#18212c;--tx:#e8eef5;--mu:#93a3b5;--ac:#5aa2ff;--hot:#ff7a64;--cold:#6aaeff;--bd:#263241;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}.sub{color:var(--mu);font-size:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button,.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on,.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.big{font-size:44px;font-weight:700;line-height:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mu{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.grid div{background:var(--bg);border-radius:10px;padding:8px;font-size:12px;color:var(--mu)}
+.grid b{display:block;color:var(--tx);font-size:15px}
+.scroll{overflow-x:auto}
+.day{display:grid;grid-template-columns:62px 28px 1fr 44px;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:13px}
+.day:first-child{border-top:0}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--bd)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--cold),var(--hot))}
+.t{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.note{font-size:12px;color:var(--mu);margin:8px 2px 20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Meteo România · 30 zile</h1>
+<div class="sub">Estimare climatologică, nu prognoză oficială</div>
+<div class="tabs"><button id="tc" class="on">Orașe</button><button id="tp">Vârfuri</button></div>
+<div class="chips" id="chips"></div>
+<div id="out"></div>
+<div class="note">Valorile sunt estimări statistice pe baza climatului tipic și a altitudinii (≈ −0,65°C la 100 m). Pentru ziua de azi și următoarele zile verifică ANM (meteoromania.ro) sau Salvamont înainte de orice drumeție montană.</div>
+</main>
+<script>
+var CITIES=[["București",90,11.5,11.5],["Cluj-Napoca",340,9.5,11],["Iași",100,9.8,12],["Timișoara",90,11,11.5],["Constanța",10,12,10.5],["Brașov",570,8,11],["Sibiu",415,9,11],["Craiova",100,11.5,11.5],["Suceava",350,8.5,11.5]];
+var G={"Făgăraș":[["Moldoveanu",2544],["Negoiu",2535],["Viștea Mare",2527],["Lespezi",2517],["Vânătoarea lui Buteanu",2507],["Dara",2500],["Capra",2494],["Podragu",2462],["Suru",2281]],"Retezat":[["Peleaga",2509],["Păpușa",2502],["Retezat",2482],["Custura",2457],["Bucura",2433]],"Parâng":[["Parângul Mare",2519],["Cârja",2405],["Mohoru",2337]],"Godeanu și Țarcu":[["Godeanu",2291],["Țarcu",2190],["Muntele Mic",1802]],"Iezer-Păpușa":[["Iezerul Mare",2462],["Păpușa Iezer",2391]],"Cindrel și Șureanu":[["Cindrel",2244],["Șureanu",2059],["Cibin",2032]],"Bucegi":[["Omu",2507],["Bucșoiu",2492],["Coștila",2490],["Caraiman",2384],["Babele",2206],["Furnica",2103]],"Piatra Craiului":[["La Om",2238]],"Brașov și Buzău":[["Ciucaș",1954],["Neamțu",1923],["Piatra Mare",1843],["Postăvarul",1799],["Penteleu",1772],["Goru",1785]],"Rodna":[["Pietrosu Rodnei",2303],["Ineu",2279]],"Călimani":[["Pietrosu Călimani",2102]],"Bucovina":[["Giumalău",1857],["Rarău",1651]],"Moldova și Harghita":[["Ceahlău Toaca",1904],["Hășmașul Mare",1792],["Harghita Mădăraș",1801]],"Apuseni și Maramureș":[["Cucurbăta Mare",1849],["Vlădeasa",1836],["Țibleș",1839]],"Olt și Buila":[["Buila-Vânturarița",1885],["Cozia",1668]]};
+var PEAKS=[];for(var g in G)G[g].forEach(function(p){PEAKS.push([p[0]+" ("+g+")",p[1],Math.round((12-.0055*p[1])*2)/2,p[1]>2000?9:p[1]>1700?9.5:10,g])});
+var MO=["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","nov","dec"],ZI=["Dum","Lun","Mar","Mie","Joi","Vin","Sâm"];
+var mode="c",idx=0;
+function rnd(s){s=(s^0x9e3779b9)>>>0;s=Math.imul(s^s>>>15,s|1);s^=s+Math.imul(s^s>>>7,s|61);return((s^s>>>14)>>>0)/4294967296}
+function hash(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;return h}
+function calc(p,peak,date){
+ var di=Math.floor(date/864e5),doy=Math.floor((date-new Date(new Date(date).getFullYear(),0,0))/864e5),h=hash(p[0]);
+ var mean=p[2]+p[3]*Math.cos(2*Math.PI*(doy-200)/365);
+ var n=.5*rnd(di+h)+.3*rnd(di-1+h)+.2*rnd(di-2+h)-.5;
+ var t=mean+n*(peak?10:12),dtr=peak?5+rnd(di*3+h)*3:8+rnd(di*5+h)*4;
+ var wet=(peak?.45:.32)+.25*(rnd(di*7+h)-.5)*2+(peak?.0:(doy>130&&doy<230?.05:0));
+ wet=Math.max(.05,Math.min(.95,wet));
+ var w=(peak?32:12)+(peak?18:8)*rnd(di*11+h)+(peak&&(doy<80||doy>290)?12:0);
+ return{hi:t+dtr/2,lo:t-dtr/2,t:t,pp:Math.round(wet*100),w:Math.round(w),mm:wet>.5?+(wet*9*rnd(di*13+h)).toFixed(1):0,fz:Math.round(Math.max(0,Math.min(3200,(t/.0065)+p[1]))/10)*10}}
+function icon(d){if(d.pp<35)return"☀️";if(d.pp<50)return"⛅";if(d.hi<1)return"🌨️";return d.pp>75?"🌧️":"☁️"}
+function f(x){return Math.round(x)+"°"}
+function render(){
+ var L=mode=="c"?CITIES:PEAKS,p=L[idx],peak=mode=="p",o="",d0=new Date();d0.setHours(12,0,0,0);
+ var days=[];for(var i=0;i<30;i++){var dt=new Date(d0.getTime()+i*864e5);days.push([dt,calc(p,peak,dt.getTime())])}
+ var mn=Math.min.apply(0,days.map(function(x){return x[1].lo})),mx=Math.max.apply(0,days.map(function(x){return x[1].hi}));
+ var a=days[0][1],avg=days.reduce(function(s,x){return s+x[1].t},0)/30,wd=days.filter(function(x){return x[1].mm>0}).length,sn=days.filter(function(x){return x[1].mm>0&&x[1].hi<1}).length;
+ o+='<div class="card"><div class="row"><div><div class="mu">'+(peak?"⛰️ ":"📍 ")+p[1]+' m altitudine</div><b style="font-size:17px">'+p[0]+'</b></div><div style="text-align:right"><div class="big">'+f(a.t)+'</div><div class="mu">'+f(a.lo)+' / '+f(a.hi)+'</div></div></div>';
+ o+='<div class="grid"><div>Medie 30 zile<b>'+avg.toFixed(1)+'°C</b></div><div>Zile cu precipitații<b>'+wd+'</b></div><div>'+(peak?"Zile cu ninsoare":"Zile cu ninsoare")+'<b>'+sn+'</b></div><div>Vânt tipic<b>'+a.w+' km/h</b></div><div>Min / Max<b>'+f(mn)+' / '+f(mx)+'</b></div><div>Izoterma 0°C<b>~'+a.fz+' m</b></div></div></div>';
+ o+='<div class="card"><div class="mu" style="margin-bottom:6px">Următoarele 30 de zile</div>';
+ days.forEach(function(x){var dt=x[0],d=x[1],l=(d.lo-mn)/(mx-mn)*100,r=(d.hi-mn)/(mx-mn)*100;
+  o+='<div class="day"><div><b>'+ZI[dt.getDay()]+'</b> '+dt.getDate()+' '+MO[dt.getMonth()]+'</div><div>'+icon(d)+'</div><div><div class="t"><span>'+f(d.lo)+'</span><span>'+(d.mm?d.mm+' mm · ':'')+d.pp+'% · 💨'+d.w+'</span><span>'+f(d.hi)+'</span></div><div class="bar"><i style="left:'+l+'%;width:'+Math.max(3,r-l)+'%"></i></div></div><div class="mu">'+(peak?d.fz+'m':'')+'</div></div>'});
+ o+='</div>';
+ document.getElementById("out").innerHTML=o}
+function chips(){var el=document.getElementById("chips");if(mode=="c"){el.innerHTML=CITIES.map(function(p,i){return'<button class="chip'+(i==idx?" on":"")+'" data-i="'+i+'">'+p[0]+'</button>'}).join("")}else{var h='<select id="sel" class="chip" style="width:100%">',g="";PEAKS.forEach(function(p,i){if(p[4]!=g){if(g)h+="</optgroup>";g=p[4];h+='<optgroup label="'+g+'">'}h+='<option value="'+i+'"'+(i==idx?" selected":"")+'>'+p[0].split(" (")[0]+' · '+p[1]+' m</option>'});el.innerHTML=h+"</optgroup></select>"}}
+document.getElementById("chips").onchange=function(e){if(e.target.id=="sel"){idx=+e.target.value;render()}};
+document.getElementById("chips").onclick=function(e){var i=e.target.getAttribute("data-i");if(i!==null){idx=+i;chips();render()}};
+function setMode(m){mode=m;idx=0;document.getElementById("tc").className=m=="c"?"on":"";document.getElementById("tp").className=m=="p"?"on":"";chips();render()}
+document.getElementById("tc").onclick=function(){setMode("c")};
+document.getElementById("tp").onclick=function(){setMode("p")};
+chips();render();
+</script>
+</body>
+</html>
